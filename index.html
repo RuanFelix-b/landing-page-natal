@@ -1,6 +1,25 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <!-- Meta Pixel — troque 1203019739057680 pelo ID do seu pixel (um número).
+         Use o MESMO ID no campo de pixel do Facebook na Cakto, para a Meta
+         enxergar a visita (PageView, aqui) e a compra (Purchase, na Cakto). -->
+    <script>
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window, document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+      fbq('init', '1203019739057680');
+      fbq('track', 'PageView');
+      fbq('track', 'ViewContent', {content_name: '100 Receitas para Impressionar no Natal', value: 29.90, currency: 'BRL'});
+    </script>
+    <noscript><img height="1" width="1" style="display:none"
+      src="https://www.facebook.com/tr?id=1203019739057680&ev=PageView&noscript=1" /></noscript>
+
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
@@ -525,9 +544,26 @@
 
       (function () {
         var buttons = document.querySelectorAll("[data-buy]");
+
+        /* Repassa os parâmetros de rastreamento do anúncio (UTMs, src e sck)
+           para o checkout da Cakto, para a venda ficar ligada ao criativo
+           que gerou o clique. Sem parâmetros na URL, o checkout abre igual. */
+        function checkoutUrlWithTracking() {
+          var allowed = ["src", "sck", "utm_source", "utm_medium",
+                         "utm_campaign", "utm_term", "utm_content"];
+          var incoming = new URLSearchParams(window.location.search);
+          var url = new URL(CHECKOUT_URL);
+          allowed.forEach(function (key) {
+            var value = incoming.get(key);
+            if (value) url.searchParams.set(key, value);
+          });
+          return url.toString();
+        }
+
         function onBuy(event) {
           if (CHECKOUT_URL) {
-            window.location.href = CHECKOUT_URL;
+            if (window.fbq) fbq('track', 'InitiateCheckout', {value: 29.90, currency: 'BRL'});
+            window.location.href = checkoutUrlWithTracking();
             return;
           }
           event.preventDefault();
